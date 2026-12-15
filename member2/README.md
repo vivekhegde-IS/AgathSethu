@@ -90,3 +90,7 @@ Outputs are stored in `member2/outputs/events.jsonl`:
 - `COLLISION_PAIR_IDENTIFIED`: Emitted when spatial-temporal multi-factor scoring identifies the crash pair (`V001` ↔ `V002`).
 - `ANPR_IDENTIFIED`: Emitted when license plate OCR confirms vehicle plate (`KA01AB1234`, `KA05XY5678`).
 - `VEHICLE_OBSERVED`: Emitted when visual tracking observes vehicle at downstream junctions (`J03`, `J04`).
+
+## 5. Companion Mobile App
+
+The AGHAT SETHU Expo / React Native client is maintained in [`app/`](app/). It provides citizen and authority-facing workflows for crash alerts, vehicle and profile management, incident maps, and location sharing. See the [app README](app/README.md) for installation, environment configuration, and Android build instructions. The mobile app uses the separately deployed FastAPI backend.

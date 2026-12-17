@@ -143,7 +143,7 @@ RFID_READ_PROBABILITY = 0.98
 #   ws://127.0.0.1:8000/ws/evidence
 LIVE_WS_URL = os.environ.get(
     "CARLA_EVIDENCE_WS",
-    "ws://100.118.103.8:8001/ws/carla/cameras",
+    f"ws://{os.environ.get('NETRA_TEAM_HOST', '127.0.0.1')}:8001/ws/carla/cameras",
 ).strip()
 LIVE_JPEG_QUALITY = 82
 LIVE_WS_QUEUE_MAX = 80

@@ -7,7 +7,7 @@ this machine, plus the browser's display time.
 ## Architecture
 
 ```
-CARLA machine                              website machine (100.118.103.8)
+CARLA machine                              website machine (<website-host-ip>)
 ───────────────                            ───────────────────────────────────────────
 full_run.py ─ render + plate overlay
    │  streamer.submit()  (O(1), newest frame wins, never blocks the tick)
@@ -93,7 +93,7 @@ Things that are deliberately unchanged:
 3. **Frontend:** `cd member3\frontend; npm run dev`
 4. **Simulator** (CARLA machine):
    ```powershell
-   $env:STREAM_RTSP_BASE = "rtsp://100.118.103.8:8554"
+   $env:STREAM_RTSP_BASE = "rtsp://<website-host-ip>:8554"
    $env:STREAM_PUBLISH_USER = "carla"
    $env:STREAM_PUBLISH_PASS = "<publisher password>"
    python full_run.py

@@ -1,0 +1,9 @@
+# Never convert line endings in binary files (would corrupt them)
+*.pdf binary
+*.pkl binary
+*.png binary
+*.gz  binary
+*.mp4 binary
+
+# PowerShell scripts keep Windows line endings
+*.ps1 text eol=crlf

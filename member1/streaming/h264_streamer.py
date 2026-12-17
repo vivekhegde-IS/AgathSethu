@@ -51,6 +51,7 @@ Configuration (environment variables, all optional)
     STREAM_BITRATE_KBPS     3000              per camera
     STREAM_ENCODER          auto              auto | nvenc | x264
     STREAM_X264_PRESET      veryfast          ultrafast | superfast | veryfast
+    STREAM_NVENC_PRESET     p1                p1 (fastest) .. p7 (best quality)
     STREAM_FFMPEG           ffmpeg            path to the ffmpeg binary
     STREAM_DEBUG_OVERLAY    0                 1 = burn sim time / frame / wall ms
 """
@@ -99,6 +100,7 @@ class StreamConfig:
     bitrate_kbps: int = 3000
     encoder: str = "auto"
     x264_preset: str = "veryfast"
+    nvenc_preset: str = "p1"
     ffmpeg: str = "ffmpeg"
     debug_overlay: bool = False
 
@@ -121,6 +123,7 @@ class StreamConfig:
             bitrate_kbps=max(200, _env_int("STREAM_BITRATE_KBPS", 3000)),
             encoder=_env("STREAM_ENCODER", "auto").lower(),
             x264_preset=_env("STREAM_X264_PRESET", "veryfast"),
+            nvenc_preset=_env("STREAM_NVENC_PRESET", "p1"),
             ffmpeg=_env("STREAM_FFMPEG", "ffmpeg"),
             debug_overlay=_env("STREAM_DEBUG_OVERLAY", "0").lower() in {"1", "true", "yes", "on"},
         )
@@ -179,7 +182,7 @@ def ffmpeg_command(config: StreamConfig, encoder: str, in_w: int, in_h: int, pat
     scale = f"scale={out_w}:{out_h}:flags=fast_bilinear," if (out_w, out_h) != (in_w, in_h) else ""
     if encoder == "nvenc":
         command += ["-vf", f"{scale}format=nv12",
-                    "-c:v", "h264_nvenc", "-preset", "p1", "-tune", "ull",
+                    "-c:v", "h264_nvenc", "-preset", config.nvenc_preset, "-tune", "ull",
                     "-profile:v", "baseline", "-rc", "cbr", "-zerolatency", "1", "-delay", "0",
                     "-forced-idr", "1"]
     else:

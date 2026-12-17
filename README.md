@@ -56,9 +56,10 @@ Then open your browser to:
 
 ## 🧪 Member Independent Verification Commands
 
-### Member 1: Crash Detection
-```bash
-python member1/run_member1.py --demo
+### Member 1: CARLA Simulation, Crash Detection & Live Streaming
+Needs CARLA 0.9.16 — see [`member1/README.md`](member1/README.md) for setup.
+```powershell
+.\member1\start_run.ps1 aws      # or: vivek | app
 ```
 
 ### Member 2: Vision Pipeline

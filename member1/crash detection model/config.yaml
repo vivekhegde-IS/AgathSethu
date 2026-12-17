@@ -1,0 +1,123 @@
+# ============================================================================================
+# FROZEN 2026-10-19 (v1.3). Runs recorded after this date are a BLIND test of exactly this setup
+# (reference/netra_full_run_newmodel.py = D:\FINAL_PROJECT\netra_full_run.py):
+#   Stage 1 model        models/stage1_clean.pkl (trained on the 39 dev runs); its probability is
+#                        the rules' trigger, CRASH_CANDIDATE_MIN_PROB = 0.35 (unchanged)
+#   partner check        IMU_PARTNER_MIN_PROB = 0.0 (physical shock channels only)
+#   contact rule         FOOTPRINT (unchanged live rules: gap <= 0.30 m, closing >= 3 km/h, ...)
+#   all other thresholds as in reference/netra_full_run_S10b_as_run.py
+#   logging              collisions_truth.csv and vehicle_footprints.csv on every car
+# Contact-rule candidates tried and NOT adopted: mutual IMU, combined round 1 and round 2 (none met
+# the pre-set targets; see RESULTS.md). Runs 39-46 have all been seen.
+# ============================================================================================
+# Crash-detection model: every tunable number lives here.
+# Paths are relative to the "crash detection model" folder.
+seed: 42
+data:
+  inventory: data/inventory.json
+  raw_dir: data/raw
+  cache_dir: cache
+  rate_hz: 20.0              # measured on every vehicle stream (DATA_INVENTORY.md); dt = 0.05 s
+  # Runs 36-38 are not used: run_36 was a backend check, run_37 a failed run (CARLA crashed),
+  # run_38 aborted after 70 s; none were part of the verified 40-run set.
+
+labels:
+  significant_impulse_ns: 100.0   # collision events below this (touches) are an ignore zone
+  event_gap_s: 2.0                # same (vehicle, other) rows more than 2 s apart = new event
+  incident_merge_s: 3.0           # a vehicle's events closer than this = one crash incident
+  ignore_after_s: 3.0             # windows starting up to 3 s after an incident are not negatives
+  # Ground-truth coverage: in the ego-only runs (01-35) the ego's collision sensor was reported only
+  # for hits on other VEHICLES, so the ego's static hits (walls, poles, kerbs) are unrecorded.
+  # The ego's windows there are therefore never negatives, and its alarms there are "unverified"
+  # (not false alarms). Its recorded vehicle hits stay positives. Cars B-H keep their negatives.
+  ego_only_untrusted_vehicles: [A]
+
+stage1:
+  window_s: 2.0          # 40 samples at 20 Hz
+  stride_s: 0.25         # 5 samples
+  stillness_kmh: 1.0     # "stopped" speed for the stillness feature
+  stillness_tail_s: 1.0  # look at the last 1 s of the window
+  negative_keep_fraction: 0.25   # random share of negative windows used for TRAINING (all are scored)
+  model:
+    max_depth: 4
+    max_iter: 300
+    learning_rate: 0.05
+    min_samples_leaf: 40
+    l2_regularization: 1.0
+  calibration: isotonic
+  inner_folds: 5                 # grouped by run, inside the training runs only
+  threshold_max_fa_per_vehicle_hour: 0.05   # threshold = lowest one that keeps training-fold FA/h below this
+  alarm_merge_s: 3.0             # alarm windows of one vehicle closer than this = one alarm
+
+evaluation:
+  test_runs: [run_43]            # held out completely, touched once by the final model
+  match_before_s: 1.0            # an alarm matches an incident if it lies in
+  match_after_s: 5.0             #   [incident start - 1 s, incident end + 5 s]
+
+rules:                           # thresholds copied from reference/netra_full_run_S10b_as_run.py
+  imu_window_samples: 100        # live detector: int(0.5 * 200) samples = 5 s at the real 20 Hz
+  imu_stride_samples: 20         # int(0.1 * 200) = 1 s at 20 Hz
+  imu_warmup_s: 1.5
+  default_footprint: [2.3, 1.0, 0.0, 0.0]   # half length, half width, centre offset x, y (m)
+  # src/rules_variant.py: rules without the old model, with the shock that queues a pair check
+  # lowered from the live 3.5 g. Chosen on the dev runs only: highest recall with dev false alarms
+  # <= stage1.threshold_max_fa_per_vehicle_hour (tie -> higher trigger); run_43 reported once.
+  physics_trigger_grid_g: [3.5, 2.5, 2.0, 1.5]
+  # Noise-tolerant contact (src/contact_eval.py): a two-car crash needs BOTH cars' IMU |a| peaks
+  # (gravity removed) >= min_g within max_dt_s of each other, with GPS centres <= max_dist_m apart
+  # around the peak; no footprint gap. Chosen before testing: 0.3 g is well above the IMU noise
+  # (sigma 0.02 g) and below every real partner jolt seen so far (>= 0.8 g); 3 samples at 20 Hz;
+  # 5 m = one car length plus two GPS sigmas.
+  mutual_imu:
+    min_g: 1.0                   # selected by src/contact_tune.py on the 39 dev runs (first test used 0.3)
+    max_dt_s: 0.15               # not tuned
+    max_dist_m: 3.0              # selected by src/contact_tune.py (first test used 5.0)
+    peak_window_s: 5.0           # look for the candidate's impact in the 5 s evidence window
+    stopped_partner_kmh: 2.0     # combined rule: the gap path only for a partner standing over the
+                                 # 1.25 s before (= GPS_EITHER_PRE_SPEED_MIN_KMH); fixed, not tuned
+    standing_max_gap_m: 0.30     # combined rule: footprint gap to that standing partner (round 2 tunes it)
+  # src/contact_tune.py: combined rule (mutual IMU, else gap test to a STANDING partner), tuned on
+  # the 39 dev runs only. Targets fixed before looking (2026-10-19): clean dev false alarms
+  # <= 0.05 / vehicle-hour AND full-GT dev found >= 29/33 with two-car >= 23/26 (the current
+  # footprint rule). Among passing settings: fewest noisy false alarms, then larger min_g, then
+  # smaller max_dist_m.
+  combined_tuning:
+    min_g_grid: [0.3, 0.5, 0.8, 1.0, 1.5]
+    max_dist_grid_m: [3.0, 5.0, 8.0]
+    target_max_fa_per_vh: 0.05
+    target_min_full_found: 29
+    target_min_two_found: 23
+  # Round 2 (src/contact_tune.py --round 2), fixed 2026-10-19 BEFORE looking: min_g 1.0 / max_dist
+  # 3.0 kept; grid standing_max_gap_m x peak_window_s. Targets: the round-1 targets AND, on clean dev
+  # detections, crash-type errors <= 1 and partner errors <= 1 (the footprint rule: 48/49, 42/43).
+  # Among passing settings: fewest noisy false alarms, then smaller gap, then shorter window.
+  # If none passes, the footprint rule is frozen unchanged.
+  combined_tuning_round2:
+    standing_max_gap_grid_m: [0.05, 0.15, 0.30]
+    peak_window_grid_s: [1.5, 5.0]
+    target_max_type_errors: 1
+    target_max_partner_errors: 1
+
+stage2:
+  search_radius_m: 10.0          # centre distance to A within t +- search_window_s
+  search_window_s: 1.0
+  peak_search_s: 2.0             # A's impact peak = largest |a| in the 2 s before its alarm
+  max_peak_dt_s: 0.15            # partner's |a| peak within 3 samples of A's
+  min_partner_peak_g: 0.8        # partner's dynamic |a| peak (gravity removed)
+  max_gap_m: 1.0                 # footprint gap at contact
+  min_partner_dv_kmh: 2.0
+  min_opposite_deg: 90.0         # angle between the two impact directions in the world frame
+  contact_max_gap_m: 0.30        # gps_contact level: footprints touching (= rules' GPS_CONTACT_GAP_M)
+  contact_min_closing_kmh: 3.0   #   closing speed in the 1 s before (= GPS_CLOSING_SPEED_MIN_KMH)
+  contact_min_dv_a_kmh: 5.0      #   this car's own speed change (= IMU_IMPACT_SPEED_CHANGE_MIN_KMH)
+  fleet_fully_equipped: true     # false -> "single-vehicle" is reported as "single-vehicle or unknown partner"
+
+noise:                           # applied at feature-extraction time, fixed seed
+  gps_pos_sigma_m: 2.5
+  gps_speed_sigma_kmh: 0.5
+  gps_heading_sigma_deg: 2.0
+  gps_rate_hz: 5.0               # GPS held at 5 Hz (last fix repeated)
+  imu_accel_sigma_g: 0.02
+  imu_gyro_sigma_deg_s: 0.5
+  imu_accel_bias_sigma_g: 0.01   # constant per car
+  imu_gyro_bias_sigma_deg_s: 0.2

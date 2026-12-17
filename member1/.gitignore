@@ -1,0 +1,38 @@
+# ---- CARLA 0.9.16 simulator (install separately; see README) ----
+/CarlaUE4/
+/CarlaUE4.exe
+/Engine/
+/PythonAPI/
+/Co-Simulation/
+/HDMaps/
+/CHANGELOG
+/LICENSE
+/README
+/Dockerfile
+
+# ---- Python environments and caches ----
+.venv*/
+**/.venv/
+__pycache__/
+*.pyc
+
+# ---- Secrets (never commit) ----
+.carla_shared_secret
+.stream_publish_pass
+.demo_stream.env
+*.env
+!.env.example
+
+# ---- Generated run output ----
+/debug_frames/
+/netra_runs/
+*.log
+
+# ---- Crash model: raw data (~1 GB) and feature cache (~160 MB) ----
+crash detection model/data/raw/
+crash detection model/cache/
+
+# ---- Archives and OS clutter ----
+*.zip
+Thumbs.db
+desktop.ini

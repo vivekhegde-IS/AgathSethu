@@ -1,0 +1,4 @@
+# copied run data (1 GB) - keep out of git; MANIFEST.csv lists sources + SHA-256
+data/raw/
+.venv/
+cache/

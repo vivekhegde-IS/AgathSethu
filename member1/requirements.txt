@@ -1,9 +1,17 @@
-# Member 1 Dependencies
-numpy>=1.24.0
-scipy>=1.10.0
-matplotlib>=3.7.0
-pyyaml>=6.0
-requests>=2.28.0
-websocket-client>=1.8.0
-pydantic>=2.0.0
-pytest>=7.0.0
+# NETRA runtime dependencies - Python 3.12, versions tested in .venv312.
+# The CARLA client is NOT listed here: install it from the CARLA 0.9.16 package (see README):
+#   pip install PythonAPI\carla\dist\carla-0.9.16-cp312-cp312-win_amd64.whl
+numpy==2.5.2
+opencv-python==5.0.0.93
+pygame==2.6.1
+pillow==12.3.0
+scipy==1.18.1
+scikit-learn==1.9.1
+joblib==1.6.0
+threadpoolctl==3.6.0
+pandas==3.0.6
+PyYAML==6.0.3
+websocket-client==1.9.2
+
+# Only for retraining the crash model (crash detection model/src/run_all.py):
+# matplotlib==3.11.2

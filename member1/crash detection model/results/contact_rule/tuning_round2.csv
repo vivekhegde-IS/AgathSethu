@@ -1,0 +1,15 @@
+variant,setting,full_found,two_found,ego_found,false_alarms,FA_per_vh,type_errors,partner_errors,standing_gap,window
+clean,gap<=0.05 window=1.5s,27,21,19,2,0.045,8,8,0.05,1.5
+clean,gap<=0.05 window=5.0s,27,21,19,2,0.045,8,8,0.05,5.0
+clean,gap<=0.15 window=1.5s,29,23,19,2,0.045,8,8,0.15,1.5
+clean,gap<=0.15 window=5.0s,29,23,19,2,0.045,8,8,0.15,5.0
+clean,gap<=0.3 window=1.5s,29,23,19,2,0.045,8,8,0.3,1.5
+clean,gap<=0.3 window=5.0s,29,23,19,2,0.045,8,8,0.3,5.0
+clean,footprint (current),29,23,20,2,0.045,1,1,,
+noisy,gap<=0.05 window=1.5s,22,16,19,12,0.272,12,13,0.05,1.5
+noisy,gap<=0.05 window=5.0s,22,16,19,11,0.249,12,13,0.05,5.0
+noisy,gap<=0.15 window=1.5s,22,16,19,12,0.272,12,13,0.15,1.5
+noisy,gap<=0.15 window=5.0s,22,16,19,11,0.249,12,13,0.15,5.0
+noisy,gap<=0.3 window=1.5s,22,16,19,12,0.272,12,13,0.3,1.5
+noisy,gap<=0.3 window=5.0s,22,16,19,11,0.249,12,13,0.3,5.0
+noisy,footprint (current),22,16,20,19,0.43,5,6,,
